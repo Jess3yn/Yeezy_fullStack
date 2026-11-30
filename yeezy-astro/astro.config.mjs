@@ -10,6 +10,12 @@ export default defineConfig({
     react(),
     AstroPWA({
       registerType: 'autoUpdate',
+      strategies: 'injectManifest',
+      filename: 'sw.js',
+      injectManifest: {
+        swSrc: 'public/sw.js',
+        globPatterns: ['**/*.{js,css,html,png,svg,ico,webmanifest}']
+      },
       manifest: {
         name: 'YZY',
         short_name: 'YZY',

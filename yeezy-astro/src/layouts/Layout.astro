@@ -11,6 +11,7 @@ const { title = 'YZY' } = Astro.props;
     <title>{title}</title>
   </head>
   <body>
+    <div id="aviso-offline" role="status" hidden>SIN CONEXION. Estas viendo datos guardados.</div>
     <main>
       <slot />
     </main> 
@@ -26,6 +27,8 @@ const { title = 'YZY' } = Astro.props;
 </html>
 
 <style is:global>
+    #aviso-offline { background: #111111; color: #ffffff; text-align: center; padding: 8px; font-size: 12px; letter-spacing: 2px; }
+    #aviso-offline[hidden] { display: none; }
   * { box-sizing: border-box; }
   body {
     margin: 0;
@@ -285,4 +288,11 @@ const { title = 'YZY' } = Astro.props;
 <script>
   import { registerSW } from 'virtual:pwa-register';
   registerSW({ immediate: true });
+  const aviso = document.getElementById('aviso-offline');
+  function actualizarAviso() {
+    if (aviso) aviso.hidden = navigator.onLine;
+  }
+  window.addEventListener('online', actualizarAviso);
+  window.addEventListener('offline', actualizarAviso);
+  actualizarAviso();
 </script>
