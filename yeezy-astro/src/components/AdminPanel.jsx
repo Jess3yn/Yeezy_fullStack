@@ -12,6 +12,7 @@ import {
   crearDisco,
   getProductImages,
   uploadProductImage,
+  searchMusicBrainzReleases,
 } from '../lib/admin.js';
 import '../styles/pago-admin.css';
 
@@ -101,6 +102,8 @@ export default function AdminPanel() {
   const [categoriaEnProceso, setCategoriaEnProceso] = useState(null);
   const [guardandoProductoId, setGuardandoProductoId] = useState(null);
   const [subiendoImagen, setSubiendoImagen] = useState(false);
+  const [buscandoLanzamientos, setBuscandoLanzamientos] = useState(false);
+  const [lanzamientos, setLanzamientos] = useState([]);
   const [mensaje, setMensaje] = useState('');
 
   useEffect(() => {
@@ -181,6 +184,20 @@ export default function AdminPanel() {
       cargar();
     } catch (error) {
       setMensaje(error.message);
+    }
+  }
+
+  async function buscarLanzamientos() {
+    setMensaje('');
+    setBuscandoLanzamientos(true);
+    try {
+      const resultados = await searchMusicBrainzReleases(nuevo.artista, nuevo.nombre);
+      setLanzamientos(resultados);
+      if (resultados.length === 0) setMensaje('MusicBrainz no encontró lanzamientos para esa búsqueda.');
+    } catch (error) {
+      setMensaje(error.message);
+    } finally {
+      setBuscandoLanzamientos(false);
     }
   }
 
@@ -481,6 +498,35 @@ export default function AdminPanel() {
             ) : (
               <>
                 <input placeholder="ARTISTA" required {...campo('artista')} />
+                <button
+                  disabled={buscandoLanzamientos || !nuevo.artista.trim() || !nuevo.nombre.trim()}
+                  onClick={buscarLanzamientos}
+                  type="button"
+                >
+                  {buscandoLanzamientos ? 'BUSCANDO...' : 'BUSCAR DATOS DEL DISCO'}
+                </button>
+                {lanzamientos.length > 0 && (
+                  <div className="musicbrainz-resultados" aria-label="Resultados de MusicBrainz">
+                    {lanzamientos.map((lanzamiento) => (
+                      <button
+                        key={lanzamiento.id}
+                        onClick={() => {
+                          setNuevo((actual) => ({
+                            ...actual,
+                            nombre: lanzamiento.title || actual.nombre,
+                            artista: lanzamiento.artist || actual.artista,
+                            year: lanzamiento.year ? String(lanzamiento.year) : actual.year,
+                          }));
+                          setLanzamientos([]);
+                        }}
+                        type="button"
+                      >
+                        <span>{lanzamiento.title} — {lanzamiento.artist}</span>
+                        <small>{[lanzamiento.year, lanzamiento.country].filter(Boolean).join(' · ')}</small>
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <input
                   type="number"
                   min="1"

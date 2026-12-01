@@ -11,13 +11,18 @@ from email_validator import validate_email, EmailNotValidError
 from datetime import datetime, timedelta, timezone
 import re
 from urllib.parse import parse_qs, urlparse
+import logging
+import sentry_sdk
 from yeezy_back.jwt_servicce import generar_access_token, generar_refresh_token, decodificar_token
 from yeezy_back.mercadopago_service import crear_pago
+from yeezy_back.external_api_utils import ExternalApiError
+from yeezy_back.emailjs_service import send_order_confirmation, send_welcome_email
 from yeezy_back.ws_auth import usuario_desde_connection_params
 
 
 
 pwd_context = CryptContext(schemes=["argon2"], deprecated="auto")
+logger = logging.getLogger(__name__)
 
 def requerir_usuario(info: strawberry.Info):
         usuario = info.context.get("usuario")
@@ -772,7 +777,7 @@ class Mutation:
                 marcas = ", ".join(["%s"] * len(ids))
                 conn.execute(
                     f"""
-                    SELECT id, precio, stock
+                    SELECT id, precio, stock, nombre
                     FROM productos
                     WHERE id IN ({marcas})
                     ORDER BY id
@@ -780,7 +785,10 @@ class Mutation:
                     """,
                     ids,
                 )
-                productos = {fila[0]: {"precio": fila[1], "stock": fila[2]} for fila in conn.fetchall()}
+                productos = {
+                    fila[0]: {"precio": fila[1], "stock": fila[2], "nombre": fila[3]}
+                    for fila in conn.fetchall()
+                }
                 faltantes = set(ids) - productos.keys()
                 if faltantes:
                     raise Exception("Producto(s) no encontrado(s): " + ", ".join(map(str, sorted(faltantes))))
@@ -827,6 +835,20 @@ class Mutation:
                             pago_id,
                         ],
                     )
+
+        order_items = [
+            {
+                "name": productos[producto_id]["nombre"],
+                "quantity": cantidades[producto_id],
+                "subtotal": productos[producto_id]["precio"] * cantidades[producto_id],
+            }
+            for producto_id in sorted(cantidades)
+        ]
+        try:
+            send_order_confirmation(input.correo, pago_id, total, order_items)
+        except ExternalApiError as error:
+            logger.exception("Could not send order confirmation via EmailJS.")
+            sentry_sdk.capture_exception(error)
 
         return PagoPayload(pago_id=pago_id, estado=pago["status"], total=total)
 
@@ -956,6 +978,12 @@ class Mutation:
                 cols = [c[0] for c in conn.description]
         except IntegrityError as e:
             raise Exception("Este correo ya se encuentra registrado") from e
+        if usuario:
+            try:
+                send_welcome_email(normalized_email, nombre)
+            except ExternalApiError as error:
+                logger.exception("Could not send account welcome email via EmailJS.")
+                sentry_sdk.capture_exception(error)
         return Usuario(**{**dict(zip(cols, usuario)), "rol": RolEnum(usuario[3])}) if usuario else None
     @strawberry.mutation
     def refrescar_token(self, refresh_token:str) -> RefreshPayload:

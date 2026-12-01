@@ -4,6 +4,7 @@ const graphqlUrl = (
   import.meta.env.PUBLIC_API_URL || 'http://127.0.0.1:8000/graphql/'
 ).trim();
 const productImagesUrl = graphqlUrl.replace(/graphql\/?$/, 'admin/product-images/');
+const musicBrainzSearchUrl = graphqlUrl.replace(/graphql\/?$/, 'admin/musicbrainz-search/');
 
 async function productImagesRequest(options = {}) {
   const accessToken = await getFreshAccessToken();
@@ -42,6 +43,29 @@ export async function uploadProductImage(file) {
     throw new Error('El servidor no confirmó la imagen subida.');
   }
   return data;
+}
+
+export async function searchMusicBrainzReleases(artist, title) {
+  const accessToken = await getFreshAccessToken();
+  const url = new URL(musicBrainzSearchUrl);
+  url.searchParams.set('artist', artist);
+  url.searchParams.set('title', title);
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error(`El servidor respondió con un formato no válido (${response.status}).`);
+  }
+  if (!response.ok) {
+    throw new Error(result?.error || `MusicBrainz respondió con error (${response.status}).`);
+  }
+  if (!Array.isArray(result?.releases)) {
+    throw new Error('MusicBrainz no devolvió una lista de lanzamientos válida.');
+  }
+  return result.releases;
 }
 
 export async function getPanel() {

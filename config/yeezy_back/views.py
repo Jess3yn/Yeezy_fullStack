@@ -5,10 +5,14 @@ import uuid
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
+from urllib.parse import parse_qs
 
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+import sentry_sdk
 
+from .external_api_utils import ExternalApiError
+from .musicbrainz_service import search_musicbrainz_releases
 from .jwt_servicce import decodificar_token
 
 
@@ -158,3 +162,26 @@ def admin_product_images(request):
             {"error": "Supabase devolvió una lista de imágenes no válida."},
             status=502,
         )
+
+
+@csrf_exempt
+def admin_musicbrainz_search(request):
+    if request.method != "GET":
+        return JsonResponse({"error": "Método no permitido."}, status=405)
+    _, auth_error = _authorize_admin(request)
+    if auth_error:
+        return auth_error
+
+    query = parse_qs(request.META.get("QUERY_STRING", ""))
+    artist = query.get("artist", [""])[0]
+    title = query.get("title", [""])[0]
+    if len(artist) > 200 or len(title) > 200:
+        return JsonResponse({"error": "La búsqueda no puede superar 200 caracteres."}, status=400)
+    try:
+        releases = search_musicbrainz_releases(artist, title)
+    except ValueError as error:
+        return JsonResponse({"error": str(error)}, status=400)
+    except ExternalApiError as error:
+        sentry_sdk.capture_exception(error)
+        return JsonResponse({"error": str(error)}, status=502)
+    return JsonResponse({"releases": releases})

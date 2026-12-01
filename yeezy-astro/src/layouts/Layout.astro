@@ -37,6 +37,9 @@ const origen = Astro.url.origin;
     </footer>
   </body>
 </html>
+<script>
+  import '../lib/monitoring.js';
+</script>
 <style is:global>
     #aviso-offline { background: #111111; color: #ffffff; text-align: center; padding: 8px; font-size: 12px; letter-spacing: 2px; }
     #aviso-offline[hidden] { display: none; }
@@ -180,6 +183,9 @@ const origen = Astro.url.origin;
   .youtube-clip-help, .youtube-clip-error { color: #8c1d18; font-size: 10px; }
   .youtube-clip-error { display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .youtube-clip-error a { color: inherit; text-decoration: underline; }
+  .musicbrainz-resultados { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow: auto; }
+  .musicbrainz-resultados button { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px; border: 1px solid #eee; background: #fff; color: #111; font: inherit; font-size: 11px; text-align: left; cursor: pointer; }
+  .musicbrainz-resultados small { color: #888; font-size: 9px; }
   .admin-imagen-selector + td .youtube-clip, .admin-form .youtube-clip { align-items: flex-start; }
   .admin-form .youtube-clip { width: 100%; }
   .cart-notice {
