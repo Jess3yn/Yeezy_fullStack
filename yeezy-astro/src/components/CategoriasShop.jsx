@@ -31,7 +31,7 @@ export default function CategoriasShop({ lang = 'es' }) {
       .catch((cause) => {
         if (!cancelado) {
           setProductos([]);
-          setError(cause instanceof Error ? cause.message : tx.errorCatalogo);
+          setError(cause instanceof Error ? (cause.message === 'Iniciar Sesion' ? tx.pideLogin : cause.message) : tx.errorCatalogo);
         }})
       .finally(() => {
         if (!cancelado) setCargando(false); });

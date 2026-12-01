@@ -1,5 +1,9 @@
 export const textos = {
     es: {
+      banco: 'Banco',
+      cuotas: 'Cuotas',
+      correoPlaceholder: 'Correo',
+      pideLogin: 'Necesitas una cuenta para ver el catálogo.',
       instalar: 'INSTALAR',
       cuenta: 'Iniciar sesión',
       carritoAbrir: 'Abrir carrito',
@@ -72,6 +76,10 @@ export const textos = {
       errorLogin: 'No fue posible iniciar sesión.',
     },
     en: {
+      banco: 'Bank',
+      cuotas: 'Installments',
+      correoPlaceholder: 'Email',
+      pideLogin: 'You need an account to see the catalog.',
       instalar: 'INSTALL',
       cuenta: 'Log in',
       carritoAbrir: 'Open cart',

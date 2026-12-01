@@ -20,7 +20,7 @@ export default function DiscosCatalogo({ lang = 'es' }) {
       })
       .catch((cause) => {
         if (!cancelado) {
-          setError(cause instanceof Error ? cause.message : tx.errorDiscos);
+          setError(cause instanceof Error ? (cause.message === 'Iniciar Sesion' ? tx.pideLogin : cause.message) : tx.errorDiscos);
         }})
       .finally(() => {
         if (!cancelado) setCargando(false);
