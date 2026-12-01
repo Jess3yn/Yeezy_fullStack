@@ -1,62 +1,86 @@
 ---
+import { t } from '../i18n/ui.js';
+
 const { title = 'YZY' } = Astro.props;
+const lang = Astro.currentLocale ?? 'es';
+const tx = t(lang);
+
+const actual = Astro.url.pathname;
+const base = actual === '/en' || actual.startsWith('/en/') ? actual.slice(3) || '/' : actual;
+const urlEs = base;
+const urlEn = base === '/' ? '/en' : '/en' + base;
+const origen = Astro.url.origin;
 ---
-<html lang="es">
+<html lang={lang}>
   <head>
-    <meta name="theme-color" content="#111111" />
-<link rel="manifest" href="/manifest.webmanifest" />
-<link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111111" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="alternate" hreflang="es" href={origen + urlEs} />
+    <link rel="alternate" hreflang="en" href={origen + urlEn} />
+    <link rel="alternate" hreflang="x-default" href={origen + urlEs} />
     <title>{title}</title>
   </head>
   <body>
-    <div id="aviso-offline" role="status" hidden>SIN CONEXION. Estas viendo datos guardados.</div>
+    <div id="aviso-offline" role="status" hidden>{tx.sinConexion}</div>
+    <nav class="idiomas" aria-label={tx.idioma}>
+      <a href={urlEs} hreflang="es" lang="es" aria-current={lang === 'es' ? 'true' : undefined} class={lang === 'es' ? 'activo' : ''}>ES</a>
+      <a href={urlEn} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined} class={lang === 'en' ? 'activo' : ''}>EN</a>
+    </nav>
     <main>
       <slot />
-    </main> 
+    </main>
     <footer class="pie">
-      <span>CONTACT</span>
-      <span>TERMS</span>
-      <span>PRIVACY</span>
-      <span>ACCESSIBILITY</span>
-      <span>COOKIES</span>
-      <span>ORDER STATUS</span>
+      {tx.pie.map((texto) => <span>{texto}</span>)}
     </footer>
   </body>
 </html>
-
 <style is:global>
     #aviso-offline { background: #111111; color: #ffffff; text-align: center; padding: 8px; font-size: 12px; letter-spacing: 2px; }
     #aviso-offline[hidden] { display: none; }
   * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: #fff; }
+  img, svg, iframe { max-width: 100%; }
+  .idiomas { display: flex; justify-content: flex-end; gap: 12px; padding: 8px 16px 0; font-size: 10px; letter-spacing: 1px; }
+  .idiomas a { color: #999; text-decoration: none; padding: 6px 4px; }
+  .idiomas a.activo, .idiomas a:hover { color: #111; }
   body {
     margin: 0;
+    min-height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    overflow-wrap: anywhere;
     background: #fff;
     color: #111;
     font-family: -apple-system, Helvetica, Arial, sans-serif;
   }
   .nav {
-    padding: 20px 24px;
+    padding: 12px 16px;
     position: sticky;
-    top: 0;
+    top:env(safe-area-inset-top);
     background: #fff;
     z-index: 10;
   }
   .nav-top {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
   }
-  .iconos { display: flex; gap: 14px; justify-self: end; align-items: center; }
+  .iconos { display: flex; gap: 14px; align-items: center; order: 1; }
   .instalar { background: none; border: 1px solid #111; color: #111; font: inherit; font-size: 10px; letter-spacing: 1px; padding: 4px 8px; cursor: pointer; }
   .menu {
     display: flex;
-    gap: 20px;
-    grid-column: 2;
-    justify-self: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 18px;
+    order: 2;
+    width: 100%;
   }
   .menu a {
+    padding: 6px 0;
     color: #999;
     font-size: 11px;
     letter-spacing: 1px;
@@ -66,7 +90,7 @@ const { title = 'YZY' } = Astro.props;
   .encabezado {
     display: flex;
     justify-content: center;
-    padding: 4px 24px 20px;
+    padding: 4px 16px 16px;
   }
   .toggle { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
 .toggle a, .toggle button {
@@ -81,11 +105,11 @@ const { title = 'YZY' } = Astro.props;
   font-family: inherit;
 }
 .toggle a.activo, .toggle button.activo { color: #111; }
-  .grid {
+.grid {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 30px 14px;
-    padding: 0 24px 50px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px 12px;
+    padding: 0 16px 40px;
   }
   .producto {
     display: flex;
@@ -138,11 +162,14 @@ const { title = 'YZY' } = Astro.props;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    min-height: 100dvh;
+    padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
     background: rgb(0 0 0 / 72%);
   }
   .youtube-clip-player {
-    width: min(560px, calc(100vw - 32px));
+    width: min(560px, 100%);
+    max-height: 100dvh;
+    overflow-y: auto;
     padding: 12px;
     background: #fff;
     box-shadow: 0 12px 48px rgb(0 0 0 / 30%);
@@ -158,9 +185,10 @@ const { title = 'YZY' } = Astro.props;
   .cart-notice {
     position: fixed;
     z-index: 30;
-    right: 20px;
-    bottom: 20px;
-    max-width: min(420px, calc(100vw - 40px));
+    right: calc(12px + env(safe-area-inset-right));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: calc(12px + env(safe-area-inset-left));
+    max-width: 420px;
     margin: 0;
     padding: 14px 18px;
     background: #111;
@@ -177,7 +205,7 @@ const { title = 'YZY' } = Astro.props;
     letter-spacing: 2px;
     color: #999;
     text-align: center;
-    padding: 34px 24px 16px;
+    padding: 28px 16px 16px;
     margin: 0;
   }
   .estado { font-size: 10px; color: #bbb; margin: 0; }
@@ -185,13 +213,13 @@ const { title = 'YZY' } = Astro.props;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 30px 24px 10px;
+    padding: 24px 16px 10px;
     text-align: center;
     gap: 8px;
   }
   .hero h1 { font-size: 13px; font-weight: 400; letter-spacing: 3px; margin: 0; }
-  .lista { padding: 0 24px 50px; max-width: 700px; margin: 0 auto; }
-  .cart-page { max-width: 900px; margin: 0 auto; padding: 48px 24px 80px; }
+  .lista { padding: 0 16px 40px; max-width: 700px; margin: 0 auto; }
+  .cart-page { max-width: 900px; margin: 0 auto; padding: 32px 16px 64px; }
   .cart-page > .form-titulo { text-align: center; margin-bottom: 24px; }
   .cart-item-image { width: 76px; height: 76px; flex: 0 0 76px; }
   .cart-item-image img { width: 100%; height: 100%; object-fit: contain; }
@@ -218,21 +246,23 @@ const { title = 'YZY' } = Astro.props;
   .fila {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 4px 16px;
     padding: 14px 0;
     border-bottom: 1px solid #eee;
     font-size: 12px;
+    flex-wrap: wrap;
     letter-spacing: 0.5px;
   }
-  .ciudad { width: 110px; font-weight: 600; }
+  .ciudad { width: 100%; font-weight: 600; }
   .recinto { flex: 1; color: #999; }
-  .fecha-col { color: #999; width: 100px; }
+  .fecha-col { color: #999; }
 
 
   .form-wrap {
+    width: 100%;
   max-width: 320px;
   margin: 0 auto;
-  padding: 60px 24px 80px;
+  padding: 40px 16px 64px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -269,20 +299,45 @@ const { title = 'YZY' } = Astro.props;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 20px;
-    padding: 24px;
+    gap: 12px 20px;
+    padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
     color: #bbb;
     font-size: 10px;
     letter-spacing: 0.5px;
   }
-  @media (max-width: 900px) {
-    .grid { grid-template-columns: repeat(3, 1fr); }
+  .cart-row, .order-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #eee; }
+  .cart-row { flex-wrap: wrap; gap: 10px; }
+  .cart-item-info { min-width: calc(100% - 90px); }
+  .cart-quantity { margin-left: 86px; }
+  @media (min-width: 360px) {
+    .nav { padding: 14px 20px; }
   }
-  @media (max-width: 480px) {
-    .grid { grid-template-columns: repeat(2, 1fr); }
-    .cart-row { flex-wrap: wrap; gap: 10px; }
-    .cart-item-info { min-width: calc(100% - 90px); }
-    .cart-quantity { margin-left: 86px; }
+  @media (min-width: 768px) {
+    .nav { padding: 20px 24px; }
+    .nav-top { display: grid; grid-template-columns: 1fr auto 1fr; }
+    .iconos { order: 0; justify-self: end; grid-column: 3; }
+    .menu { order: 0; width: auto; grid-column: 2; gap: 20px; }
+    .grid { grid-template-columns: repeat(3, 1fr); gap: 30px 14px; padding: 0 24px 50px; }
+    .encabezado { padding: 4px 24px 20px; }
+    .hero, .seccion { padding-left: 24px; padding-right: 24px; }
+    .lista { padding: 0 24px 50px; }
+    .ciudad { width: 110px; }
+    .fecha-col { width: 100px; }
+    .cart-row { flex-wrap: nowrap; }
+    .cart-item-info { min-width: 0; }
+    .cart-quantity { margin-left: 0; }
+    .cart-notice { left: auto; right: calc(20px + env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); }
+    .cart-page { padding: 48px 24px 80px; }
+    .form-wrap { padding: 60px 24px 80px; }
+  }
+  @media (min-width: 1200px) {
+    .grid { grid-template-columns: repeat(6, 1fr); }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .nav { position: static; }
+    .hero { padding-top: 12px; }
+    .form-wrap { padding-top: 16px; }
+    .youtube-clip-player { width: min(420px, 60vw); }
   }
 </style>
 <script>

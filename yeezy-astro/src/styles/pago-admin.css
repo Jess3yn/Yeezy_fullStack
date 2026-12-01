@@ -1,4 +1,4 @@
-.pago-form { display: flex; flex-direction: column; gap: 14px; max-width: 360px; margin: 24px 0 0 auto; }
+.pago-form { width: 100%; display: flex; flex-direction: column; gap: 14px; max-width: 360px; margin: 24px 0 0 auto; }
 .pago-form input, .pago-form select, .campo-mp {
   border: none;
   border-bottom: 1px solid #ddd;
@@ -13,7 +13,7 @@
 .pago-fila .campo-mp { flex: 1; }
 .pago-form .cart-checkout { margin-top: 8px; }
 
-.admin-page { max-width: 1000px; margin: 0 auto; padding: 48px 24px 80px; }
+.admin-page { max-width: 1000px; margin: 0 auto; padding: 32px 16px 64px;}
 .admin-page > .form-titulo { text-align: center; margin-bottom: 16px; }
 .admin-tarjetas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 24px; }
 .admin-tarjeta { border: 1px solid #eee; padding: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 10px; letter-spacing: 1px; color: #999; }
@@ -23,7 +23,7 @@
 .admin-barra-col { width: 100%; background: #111; min-height: 2px; }
 .admin-barra-valor, .admin-barra-dia { font-size: 9px; color: #999; }
 .admin-tabla-wrap { overflow-x: auto; }
-.admin-tabla { width: 100%; border-collapse: collapse; font-size: 11px; }
+.admin-tabla { display: block; overflow-x: auto; width: 100%; border-collapse: collapse; font-size: 11px; }
 .admin-tabla th { text-align: left; font-weight: 400; color: #999; letter-spacing: 1px; padding: 8px 6px; border-bottom: 1px solid #111; }
 .admin-tabla td { padding: 8px 6px; border-bottom: 1px solid #eee; }
 .admin-tabla input, .admin-tabla select { width: 100%; min-width: 70px; border: none; border-bottom: 1px solid #ddd; font: inherit; padding: 4px 0; background: #fff; }

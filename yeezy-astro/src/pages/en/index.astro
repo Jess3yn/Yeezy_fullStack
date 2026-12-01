@@ -1,0 +1,9 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.jsx';
+import CategoriasShop from '../../components/CategoriasShop.jsx';
+---
+<Layout title="YZY">
+  <Nav client:load activa="shop" lang="en" />
+  <CategoriasShop client:load lang="en" />
+</Layout>

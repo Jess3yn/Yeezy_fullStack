@@ -6,6 +6,14 @@ import { AstroPWAIntegration as AstroPWA } from '@vite-pwa/astro';
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://yeezy-store.netlify.app',
+  i18n: {
+    defaultLocale: 'es',
+    locales: ['es', 'en'],
+    routing: {
+      prefixDefaultLocale: false
+    }
+  },
   integrations: [
     react(),
     AstroPWA({
@@ -26,6 +34,7 @@ export default defineConfig({
         theme_color: '#111111',
         background_color: '#ffffff',
         lang: 'es',
+        orientation: 'any',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },

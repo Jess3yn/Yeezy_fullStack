@@ -1,0 +1,51 @@
+---
+import { t, ruta } from '../i18n/ui.js';
+
+const lang = Astro.currentLocale ?? 'es';
+const tx = t(lang);
+---
+<section class="form-wrap">
+  <h1 class="form-titulo">{tx.login}</h1>
+  <form class="form" id="form-login">
+    <input type="email" name="email" placeholder={tx.correo} aria-label={tx.correo} autocomplete="email" required />
+    <input type="password" name="password" placeholder={tx.contrasena} aria-label={tx.contrasena} autocomplete="current-password" required />
+    <button type="submit">{tx.login}</button>
+    <p class="form-msg" aria-live="polite"></p>
+  </form>
+  <a class="form-link" href={ruta(lang, '/registro')}>{tx.registro}</a>
+</section>
+
+<script>
+  import { login } from '../lib/auth.js';
+  import { t, ruta } from '../i18n/ui.js';
+
+  const lang = document.documentElement.lang;
+  const tx = t(lang);
+  const form = document.querySelector<HTMLFormElement>('#form-login');
+
+  if (form) {
+    const msg = form.querySelector<HTMLParagraphElement>('.form-msg');
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!msg || !button) return;
+
+      const values = new FormData(form);
+      const email = String(values.get('email') ?? '').trim();
+      const password = String(values.get('password') ?? '');
+      button.disabled = true;
+      msg.textContent = tx.iniciando;
+
+      try {
+        const auth = await login({ email, password });
+        msg.textContent = tx.sesionOk;
+        window.location.href = auth.usuario.rol === 'ADMIN' ? '/admin' : ruta(lang, '/');
+      } catch (error) {
+        msg.textContent = error instanceof Error ? error.message : tx.errorLogin;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>

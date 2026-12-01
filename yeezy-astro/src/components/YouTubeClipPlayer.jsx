@@ -5,8 +5,10 @@ import {
   releaseYoutubePlayer,
   youtubeVideoId,
 } from '../lib/youtube.js';
+import { t } from '../i18n/ui.js';
 
 export default function YouTubeClipPlayer({
+  lang = 'es',
   audioUrl,
   start,
   duration,
@@ -133,7 +135,7 @@ export default function YouTubeClipPlayer({
   return (
     <div className="youtube-clip">
       <button
-        aria-label={`${reproduciendo ? 'Pausar' : 'Reproducir'} ${label}`}
+        aria-label={`${reproduciendo ? t(lang).pausarAria : t(lang).reproducirAria} ${label}` }
         aria-pressed={reproduciendo}
         className="youtube-clip-toggle"
         disabled={!disponible}
@@ -150,12 +152,12 @@ export default function YouTubeClipPlayer({
             <path d="M7 4.5v15l12-7.5z" />
           </svg>
         )}
-        <span>{reproduciendo ? 'PAUSAR' : 'ESCUCHAR'}</span>
+        <span>{reproduciendo ? t(lang).pausar : t(lang).escuchar}</span>
       </button>
       {mostrar && (
         <div className="youtube-clip-overlay" onClick={cerrarReproductor}>
           <div
-            aria-label={`Reproductor de YouTube: ${label}`}
+            aria-label={`${t(lang).reproductor}: ${label}`}
             aria-modal="true"
             className="youtube-clip-player"
             onClick={(event) => event.stopPropagation()}
@@ -182,7 +184,7 @@ export default function YouTubeClipPlayer({
         <span className="youtube-clip-help">
           {audioUrl && !videoId
             ? 'Ingresa un enlace válido de YouTube.'
-            : 'Ingresa YouTube, inicio y duración del clip.'}
+            : t(lang).sinClip}
         </span>
       )}
       {error && !mostrar && (

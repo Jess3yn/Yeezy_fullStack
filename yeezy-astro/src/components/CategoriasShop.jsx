@@ -2,18 +2,20 @@ import { useEffect, useState } from 'react';
 import ProductGrid from './ProductGrid.jsx';
 import { getProductos } from '../lib/api.js';
 import { suscribirProductoNuevo } from '../lib/realtime.js';
+import { t, ruta } from '../i18n/ui.js';
 
 const catalogos = [
-  { clave: 'destacado', titulo: 'FEATURED' },
-  { clave: 'calzado', titulo: 'FOOTWEAR' },
-  { clave: 'top', titulo: 'TOP' },
-  { clave: 'bottom', titulo: 'BOTTOMS' },
-  { clave: 'under', titulo: 'UNDERWEAR' },
-  { clave: 'accesorio', titulo: 'ACCESSORIES' },
-  { clave: 'all', titulo: 'ALL' },
+  { clave: 'destacado', titulo: 'destacado' },
+  { clave: 'calzado', titulo: 'calzado' },
+  { clave: 'top', titulo: 'top' },
+  { clave: 'bottom', titulo: 'bottom' },
+  { clave: 'under', titulo: 'under' },
+  { clave: 'accesorio', titulo: 'accesorio' },
+  { clave: 'all', titulo: 'all' },
 ];
 
-export default function CategoriasShop() {
+export default function CategoriasShop({ lang = 'es' }) {
+  const tx = t(lang);
   const [activa, setActiva] = useState('all');
   const [productos, setProductos] = useState([]);
   const [cargando, setCargando] = useState(false);
@@ -29,7 +31,7 @@ export default function CategoriasShop() {
       .catch((cause) => {
         if (!cancelado) {
           setProductos([]);
-          setError(cause instanceof Error ? cause.message : 'No se pudo cargar el catálogo.');
+          setError(cause instanceof Error ? cause.message : tx.errorCatalogo);
         }})
       .finally(() => {
         if (!cancelado) setCargando(false); });
@@ -66,18 +68,18 @@ export default function CategoriasShop() {
             className={activa === categoria.clave ? 'activo' : ''}
             onClick={() => setActiva(categoria.clave)}
             >
-            {categoria.titulo}
+            {tx.categorias[categoria.titulo]}
             </button>
           ))}
         </div>
       </div>
-      {cargando && <p className="form-msg" role="status">Cargando ropa...</p>}
+      {cargando && <p className="form-msg" role="status">{tx.cargandoRopa}</p>}
       {error && (
         <p className="form-msg" role="alert">
-          {error} <a href="/login">Inicia sesión</a>
+          {error} <a href={ruta(lang, '/login')}>{tx.iniciaSesion}</a>
         </p>
       )}
-      {!cargando && !error && <ProductGrid productos={items} tipo="ropa" />}
+      {!cargando && !error && <ProductGrid productos={items} tipo="ropa" lang={lang} />}
     </>
   );
 }

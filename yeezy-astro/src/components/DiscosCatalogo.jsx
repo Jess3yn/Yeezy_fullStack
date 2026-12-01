@@ -3,8 +3,10 @@ import ProductGrid from './ProductGrid.jsx';
 import YouTubeClipPlayer from './YouTubeClipPlayer.jsx';
 import { getDiscos } from '../lib/api.js';
 import { suscribirProductoNuevo } from '../lib/realtime.js';
+import { t, ruta } from '../i18n/ui.js';
 
-export default function DiscosCatalogo() {
+export default function DiscosCatalogo({ lang = 'es' }) {
+  const tx = t(lang);
   const [discos, setDiscos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -18,7 +20,7 @@ export default function DiscosCatalogo() {
       })
       .catch((cause) => {
         if (!cancelado) {
-          setError(cause instanceof Error ? cause.message : 'No se pudieron cargar los discos.');
+          setError(cause instanceof Error ? cause.message : tx.errorDiscos);
         }})
       .finally(() => {
         if (!cancelado) setCargando(false);
@@ -44,21 +46,23 @@ export default function DiscosCatalogo() {
 
   return (
     <>
-      {cargando && <p className="form-msg" role="status">Cargando discos...</p>}
+      {cargando && <p className="form-msg" role="status">{tx.cargandoDiscos}</p>}
       {error && (
         <p className="form-msg" role="alert">
-          {error} <a href="/login">Inicia sesión</a>
+          {error} <a href={ruta(lang, '/login')}>{tx.iniciaSesion}</a>
         </p>
       )}
       {!cargando && !error && (
         <ProductGrid
           productos={discos}
           tipo="disco"
+          lang={lang}
           renderAccion={(disco) => (
             <YouTubeClipPlayer
               audioUrl={disco.audio}
               duration={disco.duracion}
-              label={`audio de ${disco.nombre}`}
+              label={tx.audioDe(disco.nombre)}
+              lang={lang}
               start={disco.start}
             />
           )}

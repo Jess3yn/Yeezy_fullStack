@@ -1,0 +1,59 @@
+---
+import { t, ruta } from '../i18n/ui.js';
+
+const lang = Astro.currentLocale ?? 'es';
+const tx = t(lang);
+---
+<section class="form-wrap">
+  <h1 class="form-titulo">{tx.registro}</h1>
+  <form class="form" id="form-registro">
+    <input type="text" name="nombre" placeholder={tx.nombre} aria-label={tx.nombre} autocomplete="name" required />
+    <input type="email" name="email" placeholder={tx.correo} aria-label={tx.correo} autocomplete="email" required />
+    <input type="password" name="password" placeholder={tx.contrasena} aria-label={tx.contrasena} autocomplete="new-password" minlength="8" required />
+    <input type="password" name="confirmar" placeholder={tx.confirmar} aria-label={tx.confirmar} autocomplete="new-password" minlength="8" required />
+    <button type="submit">{tx.registro}</button>
+    <p class="form-msg" aria-live="polite"></p>
+  </form>
+  <a class="form-link" href={ruta(lang, '/login')}>{tx.yaTienesCuenta}</a>
+</section>
+
+<script>
+  import { registro } from '../lib/auth.js';
+  import { t } from '../i18n/ui.js';
+
+  const tx = t(document.documentElement.lang);
+  const form = document.querySelector<HTMLFormElement>('#form-registro');
+
+  if (form) {
+    const msg = form.querySelector<HTMLParagraphElement>('.form-msg');
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!msg || !button) return;
+
+      const values = new FormData(form);
+      const nombre = String(values.get('nombre') ?? '').trim();
+      const email = String(values.get('email') ?? '').trim();
+      const password = String(values.get('password') ?? '');
+      const confirmar = String(values.get('confirmar') ?? '');
+
+      if (password !== confirmar) {
+        msg.textContent = tx.noCoinciden;
+        return;
+      }
+
+      button.disabled = true;
+      msg.textContent = tx.creando;
+
+      try {
+        await registro({ nombre, email, password });
+        msg.textContent = tx.cuentaOk;
+      } catch (error) {
+        msg.textContent = error instanceof Error ? error.message : tx.errorCuenta;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>

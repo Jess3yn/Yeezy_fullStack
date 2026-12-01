@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import '../styles/pago-admin.css';
+import { t } from '../i18n/ui.js';
 
 const llavePublica = import.meta.env.PUBLIC_MP_PUBLIC_KEY;
 let carga = null;
@@ -18,7 +19,8 @@ function cargarSdk() {
   return carga;
 }
 
-export default function PagoMercadoPago({ total, procesando, onPagar, onError }) {
+export default function PagoMercadoPago({ total, procesando, onPagar, onError, lang = 'es' }) {
+  const tx = t(lang);
   const alPagar = useRef(onPagar);
   alPagar.current = onPagar;
 
@@ -35,14 +37,14 @@ export default function PagoMercadoPago({ total, procesando, onPagar, onError })
           iframe: true,
           form: {
             id: 'form-checkout',
-            cardNumber: { id: 'form-checkout__cardNumber', placeholder: 'Número de tarjeta' },
+            cardNumber: { id: 'form-checkout__cardNumber', placeholder: tx.tarjeta },
             expirationDate: { id: 'form-checkout__expirationDate', placeholder: 'MM/YY' },
             securityCode: { id: 'form-checkout__securityCode', placeholder: 'CVV' },
-            cardholderName: { id: 'form-checkout__cardholderName', placeholder: 'Titular de la tarjeta' },
+            cardholderName: { id: 'form-checkout__cardholderName', placeholder: tx.titular },
             issuer: { id: 'form-checkout__issuer', placeholder: 'Banco' },
             installments: { id: 'form-checkout__installments', placeholder: 'Cuotas' },
-            identificationType: { id: 'form-checkout__identificationType', placeholder: 'Tipo de documento' },
-            identificationNumber: { id: 'form-checkout__identificationNumber', placeholder: 'Número de documento' },
+            identificationType: { id: 'form-checkout__identificationType', placeholder: tx.tipoDoc },
+            identificationNumber: { id: 'form-checkout__identificationNumber', placeholder: tx.numDoc },
             cardholderEmail: { id: 'form-checkout__cardholderEmail', placeholder: 'Correo' },
           },
           callbacks: {
@@ -89,7 +91,7 @@ export default function PagoMercadoPago({ total, procesando, onPagar, onError })
       <input type="text" id="form-checkout__identificationNumber" />
       <input type="email" id="form-checkout__cardholderEmail" />
       <button type="submit" className="cart-checkout" disabled={procesando}>
-        {procesando ? 'PROCESANDO...' : 'PAGAR'}
+      {procesando ? tx.procesando : tx.pagar}
       </button>
     </form>
   );

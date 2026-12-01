@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { clearAuth, getAccessToken } from '../lib/auth.js';
 import { pagarPedido, getMisPedidos } from '../lib/api.js';
 import PagoMercadoPago from './PagoMercadoPago.jsx';
+import { t, ruta } from '../i18n/ui.js';
 import { clearCart, getCart,
   removeFromCart,
   subscribeToCart,
@@ -15,7 +16,8 @@ function displayDate(value) {
   return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
 }
 
-export default function CarritoCheckout() {
+export default function CarritoCheckout({ lang = 'es' }) {
+  const tx = t(lang);
   const [cart, setCart] = useState([]);
 
   const [orders, setOrders] = useState([]);
@@ -48,7 +50,7 @@ export default function CarritoCheckout() {
       })
       .catch((cause) => {
         if (!cancelled) {
-          setError(cause instanceof Error ? cause.message : 'No se pudo cargar el historial.');
+          setError(cause instanceof Error ? cause.message : tx.errorHistorial);
         }
       })
       .finally(() => {
@@ -71,7 +73,7 @@ export default function CarritoCheckout() {
       updateCartQuantity(item.productoId, item.tipo, quantity);
       setCart(getCart());
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se pudo cambiar la cantidad.');
+      setError(cause instanceof Error ? cause.message : tx.errorCantidad);
     }
   }
 
@@ -84,12 +86,12 @@ export default function CarritoCheckout() {
     setError('');
     setMessage('');
     if (cart.length === 0) {
-      setError('El carrito está vacío.');
+      setError(tx.carritoVacio);
       return;
     }
     if (!getAccessToken()) {
       setAuthenticated(false);
-      setError('Inicia sesión para pagar.');
+      setError(tx.iniciaParaPagar);
       return;
     }
 
@@ -98,14 +100,14 @@ export default function CarritoCheckout() {
       const pago = await pagarPedido(cart, datosPago);
       clearCart();
       setCart([]);
-      setMessage(`Pago aprobado. Número de pago: ${pago.pagoId}`);
+      setMessage(tx.pagoAprobado(pago.pagoId));
       try {
         setOrders(await getMisPedidos());
       } catch {
-        setError('El pago se hizo, pero no se pudo actualizar el historial.');
+        setError(tx.errorHistorial);
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se pudo procesar el pago.');
+      setError(cause instanceof Error ? cause.message : tx.errorPago);
       setAuthenticated(Boolean(getAccessToken()));
     } finally {
       setSubmitting(false);
@@ -116,23 +118,23 @@ export default function CarritoCheckout() {
     clearAuth();
     setAuthenticated(false);
     setOrders([]);
-    setError('Sesión cerrada.');
+    setError(tx.sesionCerrada);
   }
 
   return (
     <section className="cart-page">
-      <h1 className="form-titulo">TU CARRITO</h1>
+   <h1 className="form-titulo">{tx.tituloCarrito}</h1>
       {!authenticated && (
         <p className="form-msg">
-          <a href="/login">Inicia sesión</a> para pagar y ver tus pedidos anteriores.
+          <a href={ruta(lang, '/login')}>{tx.iniciaSesion}</a> {tx.paraPagar}
         </p>
       )}
       {error && <p className="form-msg" role="alert">{error}</p>}
       {message && <p className="form-msg" role="status">{message}</p>}
 
-      <section aria-label="Productos en el carrito">
+      <section aria-label={tx.productosCarrito}>
         {cart.length === 0 ? (
-          <p className="form-msg">Tu carrito está vacío.</p>
+         <p className="form-msg">{tx.carritoVacio}</p>
         ) : (
           <>
             {cart.map((item) => (
@@ -144,11 +146,11 @@ export default function CarritoCheckout() {
                 </div>
                 <div className="cart-item-info">
                   <p className="nombre">{item.nombre}</p>
-                  <p className="estado">{item.tipo === 'ropa' ? 'APPAREL' : 'DISC'}</p>
-                  <p className="nombre">{money(item.precio)} c/u</p>
+                  <p className="estado">{item.tipo === 'ropa' ? tx.ropa : tx.disco}</p>
+                  <p className="nombre">{money(item.precio)} {tx.cadaUno}</p>
                 </div>
                 <label className="cart-quantity">
-                  Cantidad
+                {tx.cantidad}
                   <input
                     type="number"
                     min="1"
@@ -159,33 +161,33 @@ export default function CarritoCheckout() {
                 </label>
                 <p className="nombre">{money(item.precio * item.cantidad)}</p>
                 <button className="cart-remove" type="button" onClick={() => deleteItem(item)}>
-                  Quitar
+                {tx.quitar}
                 </button>
               </article>
             ))}
             <div className="cart-total">
-              <span>Total</span>
+            <span>{tx.total}</span>
               <strong>{money(total)}</strong>
             </div>
             {authenticated
-              ? <PagoMercadoPago total={total} procesando={submitting} onPagar={pagar} onError={setError} />
-              : <p className="form-msg"><a href="/login">Inicia sesión</a> para pagar.</p>}
+              ? <PagoMercadoPago total={total} procesando={submitting} onPagar={pagar} onError={setError} lang={lang}/>
+              : <p className="form-msg"><a href={ruta(lang, '/login')}>{tx.iniciaSesion}</a> {tx.paraPagarCorto}</p>}
           </>
         )}
       </section>
 
       <section className="order-history" aria-labelledby="order-history-title">
         <div className="order-heading">
-          <h2 className="form-titulo" id="order-history-title">TUS PEDIDOS</h2>
+          <h2 className="form-titulo" id="order-history-title">{tx.tusPedidos}</h2>
           {authenticated && (
             <button className="cart-remove" type="button" onClick={logout}>
-              Cerrar sesión
+             {tx.cerrarSesion}
             </button>
           )}
         </div>
-        {loadingOrders && <p className="form-msg" role="status">Cargando pedidos...</p>}
+        {loadingOrders && <p className="form-msg" role="status">{tx.cargandoPedidos}</p>}
         {!loadingOrders && authenticated && orders.length === 0 && (
-          <p className="form-msg">Todavía no tienes pedidos.</p>
+          <p className="form-msg">{tx.sinPedidos}</p>
         )}
         {!loadingOrders && orders.map((order) => (
           <article className="order-row" key={order.id}>

@@ -1,0 +1,9 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.jsx';
+import CarritoCheckout from '../../components/CarritoCheckout.jsx';
+---
+<Layout title="CART">
+  <Nav client:load activa="carrito" lang="en" />
+  <CarritoCheckout client:load lang="en" /> 
+</Layout>

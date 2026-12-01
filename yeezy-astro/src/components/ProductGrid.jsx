@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { addToCart } from '../lib/cart.js';
+import { t, ruta } from '../i18n/ui.js';
 
-export default function ProductGrid({ productos, tipo, renderAccion }) {
+export default function ProductGrid({ productos, tipo, renderAccion, lang = 'es' }) {
+  const tx = t(lang);
   const [aviso, setAviso] = useState('');
   const avisoTimeout = useRef(null);
 
@@ -10,10 +12,10 @@ export default function ProductGrid({ productos, tipo, renderAccion }) {
   function agregarAlCarrito(producto) {
     try {
       addToCart(producto, tipo);
-      setAviso({ texto: `${producto.nombre} añadido al carrito`, error: false });
+      setAviso({ texto: tx.anadido(producto.nombre), error: false });
     } catch (error) {
       setAviso({
-        texto: error instanceof Error ? error.message : 'No se pudo añadir al carrito.',
+        texto: error instanceof Error ? error.message : tx.errorCarrito,
         error: true,
       });
     }
@@ -31,8 +33,8 @@ export default function ProductGrid({ productos, tipo, renderAccion }) {
               <button
                 className="imagen imagen-agregar"
                 type="button"
-                aria-label={`Añadir ${p.nombre} al carrito`}
-                title={Number(p.stock) < 1 ? 'Agotado' : 'Añadir al carrito'}
+                aria-label={tx.anadirAria(p.nombre)}
+                title={Number(p.stock) < 1 ?tx.agotado : tx.anadir}
                 disabled={Number(p.stock) < 1}
                 onClick={() => agregarAlCarrito(p)}
               >
@@ -45,14 +47,14 @@ export default function ProductGrid({ productos, tipo, renderAccion }) {
             )}
             <p className="nombre">{p.nombre}</p>
             {p.precio != null && <p className="nombre">${Number(p.precio).toFixed(2)}</p>}
-            {p.stock === 0 && <p className="estado">SOLD OUT</p>}
+            {p.stock === 0 && <p className="estado">{tx.agotado}</p>}
             {renderAccion?.(p)}
           </div>
         ))}
       </section>
       {aviso && (
         <p className={`cart-notice${aviso.error ? ' cart-notice-error' : ''}`} role={aviso.error ? 'alert' : 'status'}>
-          {aviso.texto} {!aviso.error && <a href="/carrito">Ver carrito</a>}
+          {aviso.texto} {!aviso.error && <a href={ruta(lang, '/carrito')}>{tx.verCarrito}</a>}
         </p>
       )}
     </>

@@ -1,4 +1,4 @@
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE_SHELL = 'yzy-shell-' + VERSION;
 const CACHE_ASSETS = 'yzy-assets-' + VERSION;
 const CACHE_DATOS = 'yzy-datos-' + VERSION;
@@ -65,7 +65,8 @@ async function redPrimeroPagina(request) {
     }
     return respuesta;
   } catch {
-    const guardada = await cache.match(request, { ignoreSearch: true });
+    const sinBarra = new URL(request.url).pathname.replace(/\/$/, '') || '/';
+    const guardada = (await cache.match(request, { ignoreSearch: true })) || (await cache.match(sinBarra));
     return guardada || cache.match('/offline.html');
   }
 }
